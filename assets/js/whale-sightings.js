@@ -1,5 +1,5 @@
 /*
-  Project Version: v1.0.01
+  Project Version: v1.0.03
   Update: Office whale shark sightings calendar
   Description: Renders the recorded sightings summary and accessible monthly calendar.
   Data note: Add verified office log entries to SIGHTING_RECORDS below. The sightings value counts recorded sighting reports, not unique whale sharks.
