@@ -10,7 +10,8 @@
   const SIGHTING_RECORDS = [
     { date: "2026-11-20", sightings: 1 },
     { date: "2026-11-25", sightings: 1 },
-    { date: "2026-11-26", sightings: 1 }
+    { date: "2026-11-26", sightings: 1 },
+    { date: "2026-11-29", sightings: 1 }
   ];
 
   const dateFormatter = new Intl.DateTimeFormat("en-PH", {
