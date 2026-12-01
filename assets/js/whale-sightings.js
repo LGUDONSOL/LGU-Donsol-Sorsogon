@@ -1,9 +1,9 @@
 /*
-  Project Version: v1.0.01
+  Project Version: v1.0.03
   Update: Office whale shark sightings calendar
   Description: Renders the recorded sightings summary and accessible monthly calendar.
   Data note: Add verified office log entries to SIGHTING_RECORDS below. The sightings value counts recorded sighting reports, not unique whale sharks.
-  Date: 2026-11-26
+  Date: 2026-12-01
 */
 
 (() => {
@@ -86,8 +86,16 @@
     const calendar = document.querySelector("[data-sighting-calendar]");
     if (!calendar) return;
 
+    const sightingSection = calendar.closest(".sighting-calendar-section");
     const monthLabel = calendar.querySelector("[data-sighting-month-label]");
     const monthStatus = calendar.querySelector("[data-sighting-month-status]");
+    const monthTotalLabel = sightingSection?.querySelector("[data-sighting-month-total-label]");
+    const monthTotal = sightingSection?.querySelector("[data-sighting-month-total]");
+    const monthTotalCaption = sightingSection?.querySelector("[data-sighting-month-total-caption]");
+    const monthRecent = sightingSection?.querySelector("[data-sighting-month-recent]");
+    const monthRecentDate = sightingSection?.querySelector("[data-sighting-month-recent-date]");
+    const monthRecentCount = sightingSection?.querySelector("[data-sighting-month-recent-count]");
+    const monthEmpty = sightingSection?.querySelector("[data-sighting-month-empty]");
     const calendarCaption = calendar.querySelector("[data-sighting-calendar-caption]");
     const calendarGrid = calendar.querySelector("[data-sighting-calendar-grid]");
     const detail = calendar.querySelector("[data-sighting-calendar-detail]");
@@ -113,6 +121,33 @@
       selectedDate = record.date;
       detail.textContent = `${formatDate(record.date)}: ${formatCount(record.sightings)}.`;
       updateSelectedButtons();
+    }
+
+    function updateMonthlySummary(monthRecords, monthName) {
+      if (monthTotalLabel) monthTotalLabel.textContent = `${monthName} total`;
+
+      if (!monthRecords.length) {
+        if (monthTotal) monthTotal.textContent = "—";
+        if (monthTotalCaption) monthTotalCaption.textContent = "no log entries";
+        if (monthRecent) monthRecent.hidden = true;
+        if (monthEmpty) {
+          monthEmpty.hidden = false;
+          monthEmpty.textContent = `No sighting entries are available for ${monthName}.`;
+        }
+        return;
+      }
+
+      const total = monthRecords.reduce((sum, record) => sum + record.sightings, 0);
+      const mostRecentRecord = monthRecords[monthRecords.length - 1];
+
+      if (monthTotal) monthTotal.textContent = String(total);
+      if (monthTotalCaption) {
+        monthTotalCaption.textContent = `${total === 1 ? "sighting" : "sightings"} recorded`;
+      }
+      if (monthRecent) monthRecent.hidden = false;
+      if (monthEmpty) monthEmpty.hidden = true;
+      if (monthRecentDate) monthRecentDate.textContent = formatDate(mostRecentRecord.date);
+      if (monthRecentCount) monthRecentCount.textContent = formatCount(mostRecentRecord.sightings);
     }
 
     function createCalendarDay(day, monthRecords) {
@@ -188,10 +223,13 @@
       }
 
       if (monthStatus) {
+        const total = monthRecords.reduce((sum, record) => sum + record.sightings, 0);
         monthStatus.textContent = monthRecords.length
-          ? `${monthRecords.length} ${monthRecords.length === 1 ? "date" : "dates"} with recorded sightings.`
+          ? `${total} recorded ${total === 1 ? "sighting" : "sightings"} across ${monthRecords.length} ${monthRecords.length === 1 ? "date" : "dates"}.`
           : `No sighting entries are available in the digital log for ${monthName}.`;
       }
+
+      updateMonthlySummary(monthRecords, monthName);
 
       if (monthRecords.length) {
         const selectedRecord =
